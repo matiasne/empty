@@ -1,0 +1,27 @@
+# JVM Configuration for Liberty Server
+
+# Heap Memory Configuration
+-Xmx1024m
+-Xms512m
+
+# Garbage Collection
+-XX:+UseG1GC
+-XX:MaxGCPauseMillis=200
+
+# JVM Performance
+-XX:+DisableExplicitGC
+-XX:+ParallelRefProcEnabled
+
+# Verbose GC (optional, comment out for production)
+# -verbose:gc
+# -Xlog:gc*:file=logs/gc.log:time,level,tags
+
+# Additional JVM Options
+-XX:+UnlockDiagnosticVMOptions
+-XX:G1SummarizeRSetStatsPeriod=86400
+
+# Java NIO
+-Dsun.nio.ch.bugLevel=""
+
+# Logging
+-Djava.util.logging.config.file=logging.properties
