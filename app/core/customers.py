@@ -1,10 +1,14 @@
 """Customer business logic."""
 
-from typing import List, Optional
+import logging
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
 from app import models, schemas
+from app.core.integrations import ExternalIntegrationService
+
+logger = logging.getLogger(__name__)
 
 
 class CustomerService:
@@ -87,3 +91,46 @@ class CustomerService:
         self.db.delete(db_customer)
         self.db.commit()
         return True
+
+    def search_customers(self, search_term: str, limit: int = 100) -> List[models.Customer]:
+        """Search customers by name or email."""
+        return (
+            self.db.query(models.Customer)
+            .filter(
+                (models.Customer.first_name.ilike(f"%{search_term}%"))
+                | (models.Customer.last_name.ilike(f"%{search_term}%"))
+                | (models.Customer.email.ilike(f"%{search_term}%"))
+            )
+            .limit(limit)
+            .all()
+        )
+
+    def get_customer_with_accounts(self, customer_id: int) -> Optional[Dict[str, Any]]:
+        """Get customer with all their accounts."""
+        customer = self.get_customer(customer_id)
+        if not customer:
+            return None
+
+        return {
+            "id": customer.id,
+            "customer_id": customer.customer_id,
+            "first_name": customer.first_name,
+            "last_name": customer.last_name,
+            "email": customer.email,
+            "phone": customer.phone,
+            "address": customer.address,
+            "date_of_birth": customer.date_of_birth,
+            "created_at": customer.created_at,
+            "updated_at": customer.updated_at,
+            "accounts": [
+                {
+                    "id": acc.id,
+                    "account_number": acc.account_number,
+                    "account_type": acc.account_type,
+                    "balance": str(acc.balance),
+                    "status": acc.status,
+                    "created_at": acc.created_at,
+                }
+                for acc in customer.accounts
+            ],
+        }
