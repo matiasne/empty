@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
+    # External Integrations
+    IBM_ENDPOINT: Optional[str] = None
+    IBM_API_KEY: Optional[str] = None
+
     class Config:
         """Pydantic configuration."""
 
